@@ -4,6 +4,7 @@ import { useMotionPreferences } from '../../../shared/composables/useMotionPrefe
 import { createCueController } from '../domain/cue-controller.js'
 import { readingLocation } from '../domain/reading-location.js'
 import { signatureTiming } from '../domain/signature-intro.js'
+import { rubyTiming } from '../domain/ruby-intro.js'
 
 export const experienceKey = Symbol('experience')
 export const useExperience = () => inject(experienceKey)
@@ -16,7 +17,8 @@ export function createExperience({ route = useRoute(), router = useRouter() } = 
     controller.start({ kind, country, duration: 2000 }, () => router.push(destination), motionEnabled.value)
   }
   function replayIntro() {
-    controller.start({ kind: 'intro', duration: signatureTiming.duration }, undefined, motionEnabled.value)
+    const ruby = route.path === '/'
+    controller.start({ kind: 'intro', ruby, duration: ruby ? rubyTiming.duration : signatureTiming.duration }, undefined, motionEnabled.value)
   }
   function remember(path) {
     if (!readingLocation(path)) return

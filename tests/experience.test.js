@@ -12,6 +12,29 @@ import { usePassportData } from '../src/features/travel/composables/usePassportD
 import { assemblePassport } from '../server/notion-passport.js'
 import { mountComposable, mockGlobal } from './helpers/vue.js'
 import { signatureFrame, signatureTiming } from '../src/features/experience/domain/signature-intro.js'
+import { rubyIntroFrame, rubyTiming } from '../src/features/experience/domain/ruby-intro.js'
+import { automaticLight, roomFlash } from '../src/features/home/domain/room.js'
+
+test('ruby imprint holds on the signature then uncovers the matched room flash and clears every corner', () => {
+  for (const [width, height] of [[1920, 1080], [2560, 1080], [390, 844]]) {
+    const stamp = rubyIntroFrame(rubyTiming.stampEnd, width, height)
+    assert.equal(stamp.sweep, 1)
+    assert.equal(stamp.stamp, 1)
+    assert.equal(stamp.open, false)
+    assert.equal(stamp.markX, stamp.cx)
+    const first = rubyIntroFrame(rubyTiming.revealStart, width, height)
+    assert.equal(first.radius, 13)
+    assert.equal(first.stamp, 0)
+    assert.equal(first.markX, roomFlash(width, height).x)
+    assert.equal(first.markY, roomFlash(width, height).y)
+    const end = rubyIntroFrame(rubyTiming.revealEnd, width, height)
+    assert.equal(end.edgeStrength, 0)
+    for (const [x, y] of [[0, 0], [width, 0], [0, height], [width, height]]) {
+      assert.ok(end.radius > Math.hypot(x - end.markX, y - end.markY))
+    }
+  }
+  assert.deepEqual([0, 5, 6, 17, 18, 23].map(automaticLight), ['night', 'night', 'day', 'day', 'night', 'night'])
+})
 
 test('signature dot stays hollow before reveal and its opening clears all viewport corners', () => {
   for (const [width, height] of [[1280, 720], [390, 844], [844, 390], [320, 568]]) {

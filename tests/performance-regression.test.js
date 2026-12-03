@@ -7,6 +7,31 @@ import vercelCover from '../api/notion-cover.js'
 import vercelList from '../api/blog-list.js'
 import vercelPost from '../api/blog-post.js'
 
+test('Sites serves the page shell for direct links without redirecting to the homepage', async () => {
+  const shell = '<div id="app"></div>'
+  const env = {
+    ASSETS: {
+      async fetch(request) {
+        const { pathname } = new URL(request.url)
+        if (pathname === '/index.html') return new Response(null, { status: 307, headers: { location: '/' } })
+        if (pathname === '/') return new Response(shell, { headers: { 'content-type': 'text/html' } })
+        return new Response(null, { status: 404 })
+      },
+    },
+  }
+  const link = await worker.fetch(new Request('https://site/archer', {
+    headers: { accept: 'text/html' },
+  }), env)
+  assert.equal(link.status, 200)
+  assert.equal(link.headers.get('location'), null)
+  assert.equal(await link.text(), shell)
+
+  const asset = await worker.fetch(new Request('https://site/assets/missing.png', {
+    headers: { accept: 'image/png' },
+  }), env)
+  assert.equal(asset.status, 404)
+})
+
 test('map instances share a request, reject errors, and retry failures', async () => {
   let calls = 0
   const load = createGeoLoader(async () => {

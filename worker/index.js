@@ -18,8 +18,11 @@ export default {
       return handler({request, env, waitUntil: ctx.waitUntil.bind(ctx)});
     }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', {status:404});
-    let response = await env.ASSETS.fetch(request);
-    if (response.status === 404 && request.headers.get('accept')?.includes('text/html')) response = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url), request));
+    const response = await env.ASSETS.fetch(request);
+    if (response.status === 404 && request.headers.get('accept')?.includes('text/html')) {
+      // Cloudflare redirects /index.html to /, which would discard the original SPA route.
+      return env.ASSETS.fetch(new Request(new URL('/', request.url), request));
+    }
     return response;
   }
 };

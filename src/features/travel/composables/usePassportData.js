@@ -2,10 +2,10 @@ import { ref, onScopeDispose } from 'vue'
 import { fetchPassportSummary, fetchTripDetail } from '../api/passport.js'
 
 // State and detail cache belong to this passport instance, not the whole app.
-export function usePassportData({ fetchSummary = fetchPassportSummary, fetchDetail = fetchTripDetail } = {}) {
-  const trips = ref([])
+export function usePassportData({ fetchSummary = fetchPassportSummary, fetchDetail = fetchTripDetail, initialTrips } = {}) {
+  const trips = ref(initialTrips ?? [])
   const selected = ref(null)
-  const passportLoading = ref(true), passportError = ref(false)
+  const passportLoading = ref(!initialTrips), passportError = ref(false)
   const detailLoading = ref(false), detailError = ref(false)
   const details = new Map()
   let summaryController, detailController

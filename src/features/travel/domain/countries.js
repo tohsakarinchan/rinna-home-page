@@ -1,7 +1,7 @@
 export const countries = [
-  { id: 'cn', name: '中国', label: 'CHINA', domestic: true, center: [35, 105], landmarks: ['城市与山川'], nunu: { outfit: '', image: '' } },
-  { id: 'jp', name: '日本', label: 'JAPAN', map: 'japan', center: [36, 138], landmarks: ['东京塔', '富士山'], nunu: { outfit: '', image: '' } },
-  { id: 'fr', name: '法国', label: 'FRANCE', center: [47, 2], landmarks: ['巴黎天际线'], nunu: { outfit: '', image: '' } },
+  { id: 'cn', name: '中国', label: 'CHINA', continent: '亚洲', domestic: true, center: [35, 105], landmarks: ['城市与山川'], nunu: { outfit: '', image: '' } },
+  { id: 'jp', name: '日本', label: 'JAPAN', continent: '亚洲', map: 'japan', center: [36, 138], landmarks: ['东京塔', '富士山'], nunu: { outfit: '', image: '' } },
+  { id: 'fr', name: '法国', label: 'FRANCE', continent: '欧洲', center: [47, 2], landmarks: ['巴黎天际线'], nunu: { outfit: '', image: '' } },
 ]
 export const findCountry = id => countries.find(country => country.id === id)
 

@@ -3,9 +3,10 @@
       <v-card class="ma-3 pa-2" hover variant="tonal" rounded="lg"
         style="text-align: center;backdrop-filter: blur(10px);">
         <template v-slot:title>
-          <span class="leleo-card-title">关于</span>
+          <span class="leleo-card-title">{{ personal ? '关于我' : '关于' }}</span>
         </template>
         <div style="display: flex;flex-direction: column;align-items: center;">
+          <p v-if="personal" class="ma-4">这里是 Rinna。把喜欢的日常和走过的风景，慢慢收藏起来。</p>
           <v-card class="ma-3 pa-2" hover variant="tonal" max-width="400" rounded="lg" style="text-align: center;">
             <template v-slot:subtitle>
               <span class="leleo-card-subtitle">本页基于以下技术及服务搭建</span>
@@ -75,6 +76,7 @@
 </template>
 <script setup>
 import configdata from '../../../shared/config/site.js'
+defineProps({ personal: Boolean })
 const open = defineModel({ type: Boolean, default: false })
 const stackicons = [
   { icon: 'mdi-vuejs', color: 'green', tip: 'vue' },

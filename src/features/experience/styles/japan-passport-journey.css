@@ -1,0 +1,103 @@
+html:has(body > .japan-journey[aria-modal="true"]) { overflow:hidden; }
+.japan-journey {
+  position:fixed; z-index:3000; inset:0; isolation:isolate; overflow:hidden;
+  color:#faf4e6; font-family:system-ui,"Microsoft YaHei UI",sans-serif;
+  --gate-x:56%; --gate-y:57%;
+}
+.japan-journey-picture,.japan-landmark,.japan-honshu,.japan-landmark-effects,.japan-book-backdrop,.japan-flash {
+  position:absolute; inset:0; pointer-events:none;
+}
+.japan-journey-picture { overflow:hidden; }
+.japan-landmark { background:#101924; }
+.japan-landmark picture:first-child,.japan-landmark picture:nth-last-of-type(1) { position:absolute; inset:0; }
+.japan-landmark picture img { display:block; width:100%; height:100%; object-fit:cover; }
+.japan-landmark picture:nth-last-of-type(1) { z-index:2; }
+.japan-rider {
+  position:absolute; z-index:1; width:clamp(165px,43dvh,520px); left:var(--rider-x);
+  top:62%; aspect-ratio:900/705; transform:translate(-50%,-50%);
+}
+.japan-rider img,.japan-hook img { position:absolute; height:auto; }
+.japan-rider-body { inset:0; width:100%; }
+.japan-rider-lamps {
+  width:35.1%; left:12%; top:52%; mix-blend-mode:screen;
+}
+.japan-exit-gate {
+  position:absolute; z-index:1; right:0; top:62%; height:43dvh; width:auto;
+  transform:translate(69%,-50%);
+}
+.japan-landmark-title {
+  position:absolute; z-index:3; left:max(4vw,env(safe-area-inset-left));
+  color:#fdf2da; text-shadow:0 1px 3px #0a1119,0 1px 12px #03090d;
+  bottom:max(5.6dvh,env(safe-area-inset-bottom));
+  padding-left:.55em; border-left:1px solid #ecc996;
+  font:500 clamp(1.1rem,2.45vmin,2rem)/1.15 "Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  letter-spacing:.13em;
+}
+.japan-gate-effect {
+  position:absolute; width:max(100vw,155dvh); aspect-ratio:16/9; left:var(--gate-x); top:var(--gate-y);
+  transform:translate(-50%,-50%); object-fit:contain;
+}
+.japan-gate-approach {
+  position:absolute; inset:0 0 0 var(--gate-x); overflow:clip;
+  mask-image:linear-gradient(to right,transparent,#000 18px);
+}
+.japan-honshu .japan-rider { top:var(--gate-y); }
+.japan-landmark-effects { z-index:2; overflow:hidden; }
+.japan-stage-effect {
+  position:absolute; width:100%; height:100%; inset:0; object-fit:cover;
+}
+.japan-star-trail { mix-blend-mode:screen; }
+.japan-book-backdrop { z-index:3; }
+.japan-book-background {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  background:#0a131c; clip-path:var(--book-aperture,none);
+}
+.japan-book-plane {
+  position:absolute; left:50%; top:50%; width:min(100vw,177.777dvh); aspect-ratio:16/9;
+  transform:translate(-50%,-50%);
+}
+.japan-book-plane video { width:100%; height:100%; position:absolute; inset:0; }
+.japan-book-gate {
+  position:absolute; left:95%; top:58%; width:22%; transform:translate(-16%,-50%);
+}
+.japan-hook { position:absolute; inset:0; }
+.japan-hook-body {
+  left:var(--hook-x); top:var(--hook-y); width:25.23%; transform:translate(-49.9%,-51.6%);
+}
+.japan-hook-lamps {
+  left:var(--hook-x); top:var(--hook-y); width:8.87%; transform:translate(-78.3%,-50%); mix-blend-mode:screen;
+}
+.japan-hook-arm {
+  left:var(--arm-x); top:var(--arm-y); width:25.23%; transform:translate(-54.73%,-23.97%) rotate(var(--arm-angle));
+  transform-origin:54.73% 23.97%;
+}
+.japan-flash { z-index:4; background:var(--flash-color,#f4fcff); }
+.japan-skip {
+  --cut:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  --edge:#8ca8c1; --face:#183146;
+  position:absolute; z-index:5;
+  inset-block-start:max(clamp(10px,2.25vw,24px),env(safe-area-inset-top));
+  inset-inline-end:max(clamp(10px,2.25vw,24px),env(safe-area-inset-right));
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-inline-size:88px; min-block-size:44px; padding:0 13px; isolation:isolate;
+  color:#faf4e6; font:700 13px/1 system-ui,sans-serif; letter-spacing:.13em; cursor:pointer;
+}
+.japan-skip::before,.japan-skip::after { position:absolute; z-index:-1; content:""; clip-path:var(--cut); }
+.japan-skip::before { inset:0; background:var(--edge); }
+.japan-skip::after { inset:1px; background:linear-gradient(160deg,var(--face),#0e1926 75%); }
+.japan-skip:hover { --edge:#c8dce9; --face:#244561; }
+.japan-skip:focus-visible { outline:2px solid #f1d19d; outline-offset:3px; }
+.japan-skip-mark { display:inline-flex; gap:2px; color:#e2bd83; }
+.japan-skip-mark::before,.japan-skip-mark::after {
+  content:""; border-block:4px solid transparent; border-inline-start:5px solid currentColor;
+}
+@media (max-width:700px) {
+  .japan-journey { --gate-x:53%; --gate-y:48%; }
+}
+@media (max-aspect-ratio:1/1) {
+  .japan-rider { width:clamp(180px,37dvh,72vw); }
+  .japan-landmark .japan-rider,.japan-exit-gate { top:68%; }
+  .japan-landmark[data-landmark="itsukushima-torii"] :is(.japan-rider,.japan-exit-gate) { top:60%; }
+  .japan-stage-effect { object-fit:fill; }
+  .japan-book-plane { width:min(180vw,135dvh); left:70%; top:46%; }
+}

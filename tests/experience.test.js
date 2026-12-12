@@ -103,7 +103,7 @@ test('optional country fields cross the server boundary without requiring a data
 test('real route table supports deep links, legacy entry, article links and back navigation', async () => {
   const stub = records => records.map(record => ({ ...record, ...(record.component ? { component: { render: () => null } } : {}), ...(record.children ? { children: stub(record.children) } : {}) }))
   const router = createRouter({ history: createMemoryHistory(), routes: stub(routes) })
-  for (const [path, name] of [['/', 'home'], ['/eresh', 'eresh'], ['/archer', 'archer'], ['/travel', 'globe'], ['/travel/cn', 'country'], ['/travel/jp/trips/a%20b', 'trip']]) {
+  for (const [path, name] of [['/', 'home'], ['/journal', 'journal'], ['/eresh', 'eresh'], ['/archer', 'archer'], ['/travel', 'globe'], ['/travel/cn', 'country'], ['/travel/jp/trips/a%20b', 'trip']]) {
     await router.push(path)
     assert.equal(router.currentRoute.value.name, name)
   }

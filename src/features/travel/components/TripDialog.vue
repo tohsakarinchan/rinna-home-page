@@ -1,5 +1,5 @@
 <template>
-<v-dialog v-model="open" :max-width="selectedDays.length ? (journeySplit ? 1320 : 920) : 760" :scrim="'#243e35'" :opacity=".24" :class="{ 'journey-reader-overlay': Boolean(selected) }" aria-label="旅行记忆">
+<v-dialog v-model="open" :close-on-back="!routeDriven" :max-width="selectedDays.length ? (journeySplit ? 1320 : 920) : 760" :scrim="'#243e35'" :opacity=".24" :class="{ 'journey-reader-overlay': Boolean(selected) }" aria-label="旅行记忆">
       <v-card class="passport-dialog memory-glass" :class="{ 'journey-split': journeySplit, 'footprint-glass': isFootprint, 'journey-reader': Boolean(selected) }">
         <header class="trip-dialog-header"><div><span class="eyebrow">{{ selected ? `JOURNEY / ${selected.month}` : `ALL JOURNEYS / ${country.label}` }}</span><h2>{{ selected?.title || `我的${country.name}足迹` }}</h2></div><v-btn icon="mdi-close" aria-label="关闭旅行" variant="text" @click="open = false"/></header>
         <div ref="body" class="trip-dialog-body">
@@ -25,7 +25,7 @@ import { ref, computed, watch, nextTick, defineAsyncComponent } from 'vue'
 import JapanPrefectureMap from '../../../shared/components/geography/JapanPrefectureMap.vue'
 const TripOverview = defineAsyncComponent(() => import('./TripOverview.vue'))
 const JourneyStory = defineAsyncComponent(() => import('./JourneyStory.vue'))
-const props = defineProps({ selected: Object, detailLoading: Boolean, detailError: Boolean, effects: Boolean, allPrefectures: Array, country: { type: Object, default: () => ({ id: 'jp', name: '日本', label: 'JAPAN', map: 'japan' }) } })
+const props = defineProps({ selected: Object, detailLoading: Boolean, detailError: Boolean, effects: Boolean, allPrefectures: Array, routeDriven: Boolean, country: { type: Object, default: () => ({ id: 'jp', name: '日本', label: 'JAPAN', map: 'japan' }) } })
 const open = defineModel({ type: Boolean, default: false })
 const isFootprint = computed(() => !props.selected && props.country.map === 'japan')
 defineEmits(['retry'])

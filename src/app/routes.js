@@ -13,6 +13,7 @@ export const routes = [
           { path: ':country/trips/:tripId', name: 'trip', component: countryPage },
         ],
       },
+      { path: 'journal', name: 'journal', component: () => import('../features/blog/pages/JournalPage.vue') },
       { path: 'blog/:slug', component: () => import('../features/blog/pages/BlogPostPage.vue') },
       { path: ':pathMatch(.*)*', redirect: '/' },
     ],

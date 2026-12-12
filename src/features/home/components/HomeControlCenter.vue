@@ -1,19 +1,27 @@
 <template>
-  <div class="home-controls">
+  <div class="home-controls" :class="{ 'home-controls--archer': archer }">
     <button v-if="ambient" ref="exitButton" type="button" class="home-ambient-exit" @click="exitAmbient">退出纯场景</button>
     <template v-else>
       <div v-if="open" class="home-control-backdrop" aria-hidden="true" @click="dismiss" />
       <div class="home-control-dock" :class="{ 'is-open': open, 'is-dragging': dragging, 'is-mode-open': modeOpen }"
-        :style="{ '--control-pull': distance + 'px' }" @click.self="modeOpen && closeMode()">
+        :style="{ '--control-pull': distance + 'px' }" :role="archer && open ? 'dialog' : undefined"
+        :aria-modal="archer && open ? true : undefined" :aria-labelledby="archer && open ? 'control-dock-title' : undefined"
+        @click.self="modeOpen && closeMode()" @keydown.tab="keepFocus">
         <div class="home-control-fold">
           <section id="home-control-panel" class="home-control-window" aria-label="控制中心" :inert="!open">
             <div class="home-control-primary" :inert="modeOpen">
               <div class="home-control-heading">
-                <h2>控制中心</h2>
+                <h2 id="control-dock-title">控制中心</h2>
                 <RouterLink v-if="lastReading" :to="lastReading" class="home-control-reading" @click="close(false)">继续阅读</RouterLink>
-                <RoomClock v-if="open" />
+                <RoomClock v-if="open" :show-date="archer" />
               </div>
-              <button ref="modeTrigger" type="button" class="home-control-lens home-mode-trigger" :aria-expanded="modeOpen"
+              <nav v-if="archer" class="home-control-lens archer-dock-nav" aria-label="应用导航">
+                <span>空间导航</span>
+                <RouterLink ref="navigationStart" to="/eresh" @click="close()">关于我</RouterLink>
+                <RouterLink to="/" lang="en" @click="close()">HOME</RouterLink>
+                <RouterLink to="/archer" @click="close()">游记文章</RouterLink>
+              </nav>
+              <button v-else ref="modeTrigger" type="button" class="home-control-lens home-mode-trigger" :aria-expanded="modeOpen"
                 aria-controls="home-mode-panel" @click="openMode">
                 <span class="home-control-icon home-mode-icon" aria-hidden="true"><v-icon size="18">mdi-layers-outline</v-icon></span>
                 <span><strong>场景模式</strong><small>2D 动态首页</small></span>
@@ -28,21 +36,23 @@
                   <span class="home-control-tile-copy"><strong>动态效果</strong>
                     <small>{{ reducedMotion ? '跟随系统减少动态' : motionEnabled ? '已开启' : '已关闭' }}</small></span>
                 </button>
-                <button type="button" class="home-control-lens home-control-tile" :disabled="!motionEnabled" @click="replay">
+                <button type="button" class="home-control-lens home-control-tile" :disabled="!archer && !motionEnabled" @click="replay">
                   <span class="home-control-icon home-replay-icon" aria-hidden="true"><v-icon size="18">mdi-replay</v-icon></span>
                   <span class="home-control-tile-copy"><strong>重播开场</strong><small>签名动画</small></span>
                 </button>
-                <button type="button" class="home-control-lens home-control-tile" @click="enterAmbient">
-                  <span class="home-control-icon home-ambient-icon" aria-hidden="true"><v-icon size="19">mdi-fullscreen</v-icon></span>
-                  <span class="home-control-tile-copy"><strong>纯场景</strong><small>只看客厅</small></span>
-                </button>
-                <button ref="cardTrigger" type="button" class="home-control-lens home-control-tile" aria-controls="home-draw-card"
-                  :aria-expanded="cardOpen" @click="toggleCard">
-                  <span class="home-control-icon home-draw-icon" aria-hidden="true"><v-icon size="17">mdi-shimmer</v-icon></span>
-                  <span class="home-control-tile-copy"><strong>桌上抽签</strong><small>抽个主意</small></span>
-                </button>
+                <template v-if="!archer">
+                  <button type="button" class="home-control-lens home-control-tile" @click="enterAmbient">
+                    <span class="home-control-icon home-ambient-icon" aria-hidden="true"><v-icon size="19">mdi-fullscreen</v-icon></span>
+                    <span class="home-control-tile-copy"><strong>纯场景</strong><small>只看客厅</small></span>
+                  </button>
+                  <button ref="cardTrigger" type="button" class="home-control-lens home-control-tile" aria-controls="home-draw-card"
+                    :aria-expanded="cardOpen" @click="toggleCard">
+                    <span class="home-control-icon home-draw-icon" aria-hidden="true"><v-icon size="17">mdi-shimmer</v-icon></span>
+                    <span class="home-control-tile-copy"><strong>桌上抽签</strong><small>抽个主意</small></span>
+                  </button>
+                </template>
               </div>
-              <div class="home-control-lens home-light-options" role="group" aria-labelledby="home-scene-time">
+              <div v-if="!archer" class="home-control-lens home-light-options" role="group" aria-labelledby="home-scene-time">
                 <span id="home-scene-time">场景时间</span>
                 <div class="home-time-options" :style="{ '--time-slot': lightOptions.findIndex(option => option.value === preference) }">
                   <span class="home-time-indicator" aria-hidden="true"></span>
@@ -51,7 +61,7 @@
                 </div>
               </div>
             </div>
-            <div id="home-mode-panel" class="home-mode-panel" role="group" aria-labelledby="home-mode-heading"
+            <div v-if="!archer" id="home-mode-panel" class="home-mode-panel" role="group" aria-labelledby="home-mode-heading"
               :inert="!modeOpen" @click="closeMode">
               <div class="home-mode-choices">
                 <h2 id="home-mode-heading">场景模式</h2>
@@ -75,7 +85,7 @@
           <v-icon v-else size="16" aria-hidden="true">mdi-chevron-down</v-icon>
         </button>
       </div>
-      <aside v-show="cardOpen" id="home-draw-card" class="home-draw-card" aria-labelledby="home-draw-title">
+      <aside v-if="!archer" v-show="cardOpen" id="home-draw-card" class="home-draw-card" aria-labelledby="home-draw-title">
         <header><h2 id="home-draw-title">桌上抽签</h2>
           <button ref="cardClose" type="button" aria-label="收起卡片" @click="closeCard"><v-icon size="18" aria-hidden="true">mdi-close</v-icon></button>
         </header>
@@ -91,6 +101,9 @@ import { nextTick, onScopeDispose, ref, watch } from 'vue'
 import { useExperience } from '../../experience/composables/useExperience.js'
 import { lightOptions } from '../domain/room.js'
 import RoomClock from './RoomClock.vue'
+
+const { archer } = defineProps({ archer: Boolean })
+const navigationStart = ref(null)
 
 const { preference, setRoomLight, reducedMotion, motionEnabled, toggleMotion, replayIntro, lastReading, ambient } = useExperience()
 const open = ref(false), dragging = ref(false), distance = ref(0)
@@ -137,7 +150,21 @@ function toggle(event) {
 
 function openDrawer() {
   open.value = true
-  nextTick(() => focus(modeTrigger))
+  nextTick(() => {
+    if (archer) navigationStart.value?.$el.focus({ preventScroll: true })
+    else focus(modeTrigger)
+  })
+}
+
+function keepFocus(event) {
+  if (!archer || !open.value) return
+  const elements = event.currentTarget.querySelectorAll('a[href], button:not([disabled])')
+  const first = elements[0], last = handle.value
+  const active = document.activeElement
+  if (event.shiftKey ? active !== first : active !== last) return
+  event.preventDefault()
+  const next = event.shiftKey ? last : first
+  next?.focus({ preventScroll: true })
 }
 
 async function openMode() {

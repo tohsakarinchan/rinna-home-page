@@ -42,7 +42,7 @@
         <details v-if="showStandaloneJournal" class="journal-links"><summary>文字游记</summary><p v-if="articlesError">暂时无法加载 <button @click="loadArticles">重试</button></p><p v-else-if="articlesLoading">正在加载…</p><template v-else><router-link v-for="post in articles" :key="post.id" :to="`/blog/${post.slug}`">{{ post.title }} ↗</router-link><p v-if="!articles.length">故事正在整理中。</p></template></details>
       </aside>
     </div>
-    <TripDialog v-model="dialog" :country="country" :selected="selected" :detail-loading="detailLoading" :detail-error="detailError" :effects="effects" :all-prefectures="allPrefectures" @retry="openTrip(selected)" />
+    <TripDialog v-model="dialog" :route-driven="Boolean(route.params.tripId)" :country="country" :selected="selected" :detail-loading="detailLoading" :detail-error="detailError" :effects="effects" :all-prefectures="allPrefectures" @retry="openTrip(selected)" />
   </section>
 </template>
 
@@ -74,7 +74,8 @@ const {
 } = sharedData || usePassportData()
 const tripsInCountry = computed(() => countryTrips(sourceTrips.value, props.country.id))
 const trips = computed(() => props.region ? tripsInCountry.value.filter(trip => (trip.region || trip.city || '地区待整理') === props.region) : tripsInCountry.value)
-const { dialog, missing, openTrip } = useTripRoute({ route: useRoute(), router: useRouter(), country: toRef(props, 'country'), trips: tripsInCountry, loading: passportLoading, selectTrip, cancelDetail })
+const route = useRoute()
+const { dialog, missing, openTrip } = useTripRoute({ route, router: useRouter(), country: toRef(props, 'country'), trips: tripsInCountry, loading: passportLoading, selectTrip, cancelDetail })
 watch(dialog, value => emit('dialog-change', value))
 watch(dialog, value => { if (!value) cancelDetail() })
 onBeforeUnmount(() => emit('dialog-change', false))

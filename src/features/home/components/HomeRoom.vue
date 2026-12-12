@@ -22,7 +22,7 @@ const media = {
   'room-night': { light: 'night', poster: '/home-scene/room-night.webp' },
 }
 
-const { cue, motionEnabled, roomLight, ambient } = useExperience()
+const { cue, motionEnabled, roomLight, ambient, enteringScene } = useExperience()
 const requested = computed(() => media[ambient.value ? `room-${roomLight.value}` : roomLight.value])
 const shown = shallowRef(requested.value)
 const video = ref(null)
@@ -32,7 +32,7 @@ const visible = ref(false)
 const initialized = ref(false)
 const intro = computed(() => cue.value?.kind === 'intro')
 const shouldPlay = computed(() => initialized.value && !ambient.value && Boolean(shown.value.video) &&
-  motionEnabled.value && !intro.value && visible.value && !failed.value)
+  motionEnabled.value && enteringScene.value !== 'home' && !intro.value && visible.value && !failed.value)
 
 watch([requested, intro], ([scene, covered], _, onCleanup) => {
   if (covered || scene === shown.value) return

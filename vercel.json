@@ -1,5 +1,15 @@
 {
   "functions": {
     "api/passport.js": { "maxDuration": 60 }
-  }
+  },
+  "rewrites": [
+    { "source": "/eresh", "destination": "/index.html" },
+    { "source": "/archer", "destination": "/index.html" },
+    { "source": "/travel", "destination": "/index.html" },
+    { "source": "/travel/:country", "destination": "/index.html" },
+    { "source": "/travel/:country/trips/:tripId", "destination": "/index.html" },
+    { "source": "/journal", "destination": "/index.html" },
+    { "source": "/passport", "destination": "/index.html" },
+    { "source": "/blog/:slug", "destination": "/index.html" }
+  ]
 }
